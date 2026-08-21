@@ -293,7 +293,9 @@ export class TracePageImpl extends React.PureComponent<TProps, TState> {
 
   ensureTraceFetched() {
     const { fetchTrace, location, trace, id } = this.props;
-    if (!trace) {
+    // Traces sourced from search results are skeletons (partial span data), so
+    // refetch by ID to load the full trace when opening the trace page.
+    if (!trace || trace.fromSearch) {
       fetchTrace(id);
       return;
     }

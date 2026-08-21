@@ -295,6 +295,14 @@ describe('<TracePage>', () => {
     expect(fetchTrace.called).toBeFalsy();
   });
 
+  it('refetches the trace if it came from search results (skeleton)', () => {
+    const fetchTrace = sinon.spy();
+    const searchTrace = { data: trace, state: fetchedState.DONE, fromSearch: true };
+    wrapper = mount(<TracePage {...defaultProps} trace={searchTrace} fetchTrace={fetchTrace} />);
+    expect(fetchTrace.called).toBeTruthy();
+    expect(fetchTrace.calledWith(trace.traceID)).toBe(true);
+  });
+
   it('resets the view range when the trace changes', () => {
     const altTrace = { ...trace, traceID: 'some-other-id' };
     // mount because `.componentDidUpdate()`
