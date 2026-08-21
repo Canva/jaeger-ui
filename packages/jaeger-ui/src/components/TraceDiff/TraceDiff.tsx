@@ -113,7 +113,9 @@ export class TraceDiffImpl extends React.PureComponent<TStateProps & TDispatchPr
     const { a, b, cohort, fetchMultipleTraces, forceState, tracesData, traceDiffState } = this.props;
     syncStates({ a, b, cohort }, traceDiffState, forceState);
     const cohortData = cohort.map(id => tracesData.get(id) || { id, state: null });
-    const needForDiffs = cohortData.filter(ft => ft.state == null).map(ft => ft.id);
+    // Refetch traces that were never fetched, as well as search-sourced
+    // skeletons (fromSearch), which lack the full span data the diff needs.
+    const needForDiffs = cohortData.filter(ft => ft.state == null || ft.fromSearch).map(ft => ft.id);
     if (needForDiffs.length) {
       fetchMultipleTraces(needForDiffs);
     }

@@ -148,6 +148,17 @@ describe('TraceDiff', () => {
     expect(fetchMultipleTracesMock).not.toHaveBeenCalled();
   });
 
+  it('requests traces sourced from search results (skeletons)', () => {
+    const searchId = 'from-search-id';
+    expect(fetchMultipleTracesMock).toHaveBeenCalledTimes(0);
+    const cohort = [...defaultProps.cohort, searchId];
+    const tracesData = new Map(defaultProps.tracesData);
+    tracesData.set(searchId, { id: searchId, state: fetchedState.DONE, fromSearch: true });
+    wrapper.setProps({ cohort, tracesData });
+    expect(fetchMultipleTracesMock).toHaveBeenCalledWith([searchId]);
+    expect(fetchMultipleTracesMock).toHaveBeenCalledTimes(1);
+  });
+
   it('updates url when TraceDiffHeader sets a or b', () => {
     wrapper.find(TraceDiffHeader).prop('diffSetA')(newAValue);
     expect(getUrlSpy).toHaveBeenLastCalledWith({
