@@ -38,6 +38,9 @@ export type FetchedTrace = {
   error?: ApiError;
   id: string;
   state?: FetchedState;
+  // Set when the trace entry originates from search results, which now return
+  // skeleton traces. Such entries must be refetched by ID to obtain full data.
+  fromSearch?: boolean;
 };
 
 export type ReduxState = {

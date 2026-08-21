@@ -109,7 +109,7 @@ function searchDone(state, { meta, payload }) {
   for (let i = 0; i < processed.length; i++) {
     const data = processed[i];
     const id = data.traceID;
-    resultTraces[id] = { data, id, state: fetchedState.DONE };
+    resultTraces[id] = { data, id, state: fetchedState.DONE, fromSearch: true };
     results.push(id);
   }
   const traces = { ...state.traces, ...resultTraces };

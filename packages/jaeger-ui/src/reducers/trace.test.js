@@ -198,6 +198,7 @@ describe('search traces', () => {
           id,
           data: transformTraceData(trace),
           state: fetchedState.DONE,
+          fromSearch: true,
         },
       },
       search: {
@@ -207,6 +208,26 @@ describe('search traces', () => {
       },
     };
     expect(state).toEqual(outcome);
+  });
+
+  it('marks search results as fromSearch so they are refetched by ID', () => {
+    const state = traceReducer(
+      { search: { query } },
+      {
+        type: `${jaegerApiActions.searchTraces}${ACTION_POSTFIX_FULFILLED}`,
+        payload: { data: [trace] },
+        meta: { query },
+      }
+    );
+    expect(state.traces[id].fromSearch).toBe(true);
+
+    // A subsequent fetch-by-ID stores the full trace with no fromSearch flag.
+    const refetched = traceReducer(state, {
+      type: `${jaegerApiActions.fetchTrace}${ACTION_POSTFIX_FULFILLED}`,
+      payload: { data: [trace] },
+      meta: { id },
+    });
+    expect(refetched.traces[id].fromSearch).toBeUndefined();
   });
 
   it('handles a failed request', () => {
